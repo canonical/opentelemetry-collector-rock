@@ -6,6 +6,9 @@ command:
     exec: sh -c 'test "$(for p in /proc/[0-9]*; do [ "$(cat $p/comm 2>/dev/null)" = otelcol ] && stat -c %u $p; done | sort -u)" = 584792'
     exit-status: 0
   # write access, not just mode bits, on every path the charm pushes to
+  write /etc/otelcol:
+    exec: sh -c 'touch /etc/otelcol/.w && rm /etc/otelcol/.w'
+    exit-status: 0
   write /etc/otelcol/certs (charm make_dirs + remove_path):
     exec: sh -c 'mkdir -p /etc/otelcol/certs/sub && touch /etc/otelcol/certs/sub/.w && rm -r /etc/otelcol/certs'
     exit-status: 0
@@ -25,7 +28,8 @@ command:
     stdout: ["/^otelcol version 0\\.166\\./"]
 file:
   /etc/otelcol: {exists: true, filetype: directory, owner: _daemon_, group: _daemon_, mode: "0750"}
-  /etc/otelcol/config.yaml: {exists: true, owner: _daemon_, group: _daemon_, mode: "0600"}
+  # the dir/* permissions rule reached the file the charm overwrites; its mode stays as built
+  /etc/otelcol/config.yaml: {exists: true, filetype: file, owner: _daemon_, group: _daemon_}
   /usr/local/share/ca-certificates: {exists: true, filetype: directory, owner: _daemon_, group: _daemon_, mode: "0750"}
   /etc/ssl/certs: {exists: true, filetype: directory, owner: _daemon_, group: _daemon_, mode: "0750"}
   # the binary stays root-owned, proving the chown was scoped

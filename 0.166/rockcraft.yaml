@@ -55,7 +55,7 @@ parts:
     permissions:   # _daemon_ = 584792, https://discourse.ubuntu.com/t/unifying-user-identity-across-snaps-and-rocks/36469
       # etc/otelcol: config, certs and secrets pushed by the charm through Pebble
       - {path: etc/otelcol, owner: 584792, group: 584792, mode: "750"}
-      - {path: etc/otelcol/config.yaml, owner: 584792, group: 584792, mode: "600"}
+      - {path: etc/otelcol/*, owner: 584792, group: 584792}
   ca-certs:
     plugin: nil
     overlay-packages: [ca-certificates]
@@ -68,7 +68,7 @@ parts:
       # Paths the charm writes through Pebble (received CAs and update-ca-certificates)
       for dir in etc/ssl/certs usr/local/share/ca-certificates; do
         mkdir -p "${CRAFT_OVERLAY}/${dir}"
-        chown "${DAEMON_UID}:${DAEMON_GID}" "${CRAFT_OVERLAY}/${dir}"
+        chown -R "${DAEMON_UID}:${DAEMON_GID}" "${CRAFT_OVERLAY}/${dir}"
         chmod 750 "${CRAFT_OVERLAY}/${dir}"
       done
   deb-security-manifest:
