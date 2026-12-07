@@ -43,12 +43,8 @@ parts:
       # Create the binary
       builder --config="${CRAFT_PART_BUILD}/manifest.yaml"
       install -D -m755 ${CRAFT_PART_BUILD}/_build/otelcol ${CRAFT_PART_INSTALL}/opt/otelcol/otelcol
-      mkdir -p ${CRAFT_PART_INSTALL}/otelcol
     organize:
       opt/otelcol/otelcol: usr/bin/otelcol
-    permissions:   # _daemon_ = 584792, https://discourse.ubuntu.com/t/unifying-user-identity-across-snaps-and-rocks/36469
-      # otelcol: file_storage directory, mount point of the charm's storage
-      - {path: otelcol, owner: 584792, group: 584792, mode: "750"}
   default-config:
     plugin: dump
     source: .
@@ -56,7 +52,7 @@ parts:
       config.yaml: etc/otelcol/config.yaml
     stage:
       - etc/otelcol/config.yaml
-    permissions:
+    permissions:   # _daemon_ = 584792, https://discourse.ubuntu.com/t/unifying-user-identity-across-snaps-and-rocks/36469
       # etc/otelcol: config, certs and secrets pushed by the charm through Pebble
       - {path: etc/otelcol, owner: 584792, group: 584792, mode: "750"}
       - {path: etc/otelcol/config.yaml, owner: 584792, group: 584792, mode: "600"}
@@ -72,7 +68,7 @@ parts:
       # Paths the charm writes through Pebble (received CAs and update-ca-certificates)
       for dir in etc/ssl/certs usr/local/share/ca-certificates; do
         mkdir -p "${CRAFT_OVERLAY}/${dir}"
-        chown -R "${DAEMON_UID}:${DAEMON_GID}" "${CRAFT_OVERLAY}/${dir}"
+        chown "${DAEMON_UID}:${DAEMON_GID}" "${CRAFT_OVERLAY}/${dir}"
         chmod 750 "${CRAFT_OVERLAY}/${dir}"
       done
   deb-security-manifest:
